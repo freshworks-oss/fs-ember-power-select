@@ -158,4 +158,11 @@
     {{/if}}
     {{component afterOptionsComponent select=(readonly publicAPI) extra=(readonly extra)}}
   {{/dropdown.content}}
+  <span
+    class="ember-power-select-live-region"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;"
+  >{{if (and dropdown.isOpen mustShowNoMessages) noMatchesMessage}}</span>
 {{/basic-dropdown}}
