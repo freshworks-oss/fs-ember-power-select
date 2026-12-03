@@ -366,6 +366,12 @@ export default Component.extend({
 
       this.get('allowCreateOnBlur') && this.handleFocusOut(this.get('publicAPI'), e);
       this.updateState({ highlighted: undefined });
+      run.cancel(this._announcementTimer);
+      this._announcementTimer = run.next(this, function() {
+        if (!this.get('isDestroying') && !this.get('isDestroyed')) {
+          set(this, 'noMatchesAnnouncement', '');
+        }
+      });
 
       if(this.get('ariaActivedescendant') !== null) {
         this.set('ariaActivedescendant', null);
