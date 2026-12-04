@@ -25,6 +25,8 @@ import {
 } from '../utils/group-utils';
 import { task, timeout } from 'ember-concurrency';
 
+const NO_MATCHES_ANNOUNCE_DELAY_MS = 400;
+
 // Copied from Ember. It shouldn't be necessary in Ember 2.5+
 const assign = Object.assign || function EmberAssign(original, ...args) {
   for (let i = 0; i < args.length; i++) {
@@ -110,6 +112,7 @@ export default Component.extend({
 
   // Private state
   publicAPI: initialState,
+  noMatchesAnnouncement: '',
 
   // Lifecycle hooks
   init() {
@@ -136,6 +139,7 @@ export default Component.extend({
 
   willDestroy() {
     this._super(...arguments);
+    run.cancel(this._announcementTimer);
     this._removeObserversInOptions();
     this._removeObserversInSelected();
     let action = this.get('registerAPI');
@@ -321,6 +325,7 @@ export default Component.extend({
         publicAPI,
         optionsId: `ember-power-select-options-${publicAPI.uniqueId}`
       });
+      this._syncNoMatchesAnnouncement();
       let action = this.get('registerAPI');
       if (action) {
         action(publicAPI);
@@ -361,6 +366,12 @@ export default Component.extend({
 
       this.get('allowCreateOnBlur') && this.handleFocusOut(this.get('publicAPI'), e);
       this.updateState({ highlighted: undefined });
+      run.cancel(this._announcementTimer);
+      this._announcementTimer = run.next(this, function() {
+        if (!this.get('isDestroying') && !this.get('isDestroyed')) {
+          set(this, 'noMatchesAnnouncement', '');
+        }
+      });
 
       if(this.get('ariaActivedescendant') !== null) {
         this.set('ariaActivedescendant', null);
@@ -1011,8 +1022,23 @@ export default Component.extend({
     return e.keyCode >= 96 && e.keyCode <= 105;
   },
 
+  // Screen readers speak "expanded" when the dropdown opens and drop a polite update made at the same
+  // moment, so the no-results text is set on the live region a little later. Always deferred, as this
+  // can be reached while rendering.
+  _syncNoMatchesAnnouncement() {
+    let shouldAnnounce = !!(this.get('publicAPI.isOpen') && this.get('mustShowNoMessages'));
+    run.cancel(this._announcementTimer);
+    this._announcementTimer = run.later(this, function() {
+      if (this.get('isDestroying') || this.get('isDestroyed')) {
+        return;
+      }
+      set(this, 'noMatchesAnnouncement', shouldAnnounce ? this.get('noMatchesMessage') : '');
+    }, shouldAnnounce ? NO_MATCHES_ANNOUNCE_DELAY_MS : 0);
+  },
+
   updateState(changes) {
     let newState = set(this, 'publicAPI', assign({}, this.get('publicAPI'), changes));
+    this._syncNoMatchesAnnouncement();
     let registerAPI = this.get('registerAPI');
     if (registerAPI) {
       registerAPI(newState);
