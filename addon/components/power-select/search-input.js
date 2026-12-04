@@ -27,8 +27,6 @@ export default Component.extend({
   
   willDestroyElement() {
     this._super(...arguments);
-    // didInsertElement drops the label id so it isn't duplicated on this input. Put it back when the
-    // input goes away, or the trigger's aria-labelledby points at an id that no longer exists.
     let fieldId = this.get('fieldId');
     if (fieldId) {
       let labelEl = document.querySelector(`label[for="${fieldId}"]`);
