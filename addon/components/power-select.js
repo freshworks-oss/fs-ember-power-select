@@ -309,6 +309,12 @@ export default Component.extend({
       && (!this.get('search') || publicAPI.lastSearchedText.length > 0);
   }),
 
+  noMatchesAnnouncement: computed('publicAPI.isOpen', 'mustShowNoMessages', 'noMatchesMessage', function() {
+    return this.get('publicAPI.isOpen') && this.get('mustShowNoMessages')
+      ? this.get('noMatchesMessage')
+      : '';
+  }),
+
   // Actions
   actions: {
     registerAPI(dropdown) {

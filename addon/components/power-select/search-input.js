@@ -27,6 +27,11 @@ export default Component.extend({
   
   willDestroyElement() {
     this._super(...arguments);
+    let fieldId = this.get('fieldId');
+    if (fieldId) {
+      let labelEl = document.querySelector(`label[for="${fieldId}"]`);
+      labelEl && labelEl.setAttribute('id', fieldId);
+    }
     scheduleOnce('actions', this, this.select.actions.search, '');
   }
 });
